@@ -20,9 +20,6 @@
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.12);
         }
-        /* Hide scrollbar for horizontal mood pills on small screens */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden selection:bg-pink-500 selection:text-white relative">
@@ -41,7 +38,7 @@
         <div class="absolute top-1/2 right-1/4 text-pink-300 opacity-40 text-xl sm:text-2xl">💖</div>
     </div>
 
-    <!-- Top Navigation Bar (Responsive for Mobile & Laptop) -->
+    <!-- Top Navigation Bar -->
     <header class="w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap justify-between items-center gap-2 z-20">
         <div class="flex items-center gap-2 glass-panel px-3 sm:px-4 py-1.5 sm:py-2 rounded-full">
             <span class="text-lg sm:text-xl">✈️</span>
@@ -52,7 +49,6 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
-            <!-- Progress Dots (Visible on both Phone and Laptop) -->
             <div id="progressDots" class="flex gap-1 sm:gap-1.5 items-center bg-slate-900/85 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-slate-800">
                 <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-pink-600 text-[10px] sm:text-xs font-bold flex items-center justify-center text-white shadow-sm" id="dot0">0</span>
                 <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-700 text-[10px] sm:text-xs font-bold flex items-center justify-center text-slate-300" id="dot1">1</span>
@@ -134,12 +130,10 @@
             </div>
             <p class="text-xs text-slate-300 mb-3 sm:mb-4 text-center">Slide your finger or mouse to catch 10 falling hearts & stars!</p>
 
-            <!-- Game Arena Canvas (touch-none prevents page scrolling while playing on phone) -->
             <div id="gameContainer" class="w-full h-64 sm:h-72 bg-slate-900/90 border border-slate-800 rounded-2xl relative overflow-hidden cursor-crosshair touch-none select-none mb-4 shadow-inner"
                  onmousemove="moveBasket(event)"
                  ontouchstart="touchMoveBasket(event)"
                  ontouchmove="touchMoveBasket(event)">
-                <!-- Basket -->
                 <div id="basket" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-20 sm:w-24 h-10 sm:h-11 bg-pink-600/85 border border-pink-400 rounded-b-2xl flex items-center justify-center text-xl sm:text-2xl shadow-lg pointer-events-none">
                     🧺
                 </div>
@@ -158,14 +152,12 @@
                 <span class="text-[11px] sm:text-xs text-slate-400" id="stepIndicator">Card 1 of 4 • 1 / 12 Unlocked</span>
             </div>
 
-            <!-- Mood Selector Pills (Responsive Grid on Desktop, Scrollable/Wrapped on Phone) -->
             <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mb-5 sm:mb-6">
                 <button onclick="setMood('playful')" id="moodBtn-playful" class="px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold text-center transition bg-pink-600 text-white shadow">Playful ✨</button>
                 <button onclick="setMood('poetic')" id="moodBtn-poetic" class="px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold text-center transition bg-slate-800 text-slate-300 border border-slate-700">Poetic 🌙</button>
                 <button onclick="setMood('wholesome')" id="moodBtn-wholesome" class="px-2 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold text-center transition bg-slate-800 text-slate-300 border border-slate-700">Wholesome 🥰</button>
             </div>
 
-            <!-- Love Meter Bar -->
             <div class="mb-5 sm:mb-6">
                 <div class="flex justify-between text-[11px] sm:text-xs text-slate-300 mb-1.5 font-semibold">
                     <span>Heart-O-Meter (Unlock all 3 moods!)</span>
@@ -176,7 +168,6 @@
                 </div>
             </div>
 
-            <!-- Card Box -->
             <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-7 min-h-[160px] sm:min-h-[180px] flex flex-col justify-center items-center text-center mb-5 sm:mb-6 shadow-inner relative">
                 <div class="absolute top-3 right-3 text-pink-400 text-lg sm:text-xl">💖</div>
                 <p id="cardLineText" class="text-base sm:text-xl font-fredoka text-white leading-relaxed">
@@ -202,11 +193,9 @@
 
             <p class="text-center text-xs sm:text-sm text-slate-300 mb-4 sm:mb-6">Tap the glowing stars in order to reveal our core memories and secret notes.</p>
 
-            <!-- Interactive Star Map Grid -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 relative min-h-[230px] flex flex-col justify-between items-center mb-5 sm:mb-6 overflow-hidden">
                 <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-slate-950/80 to-slate-950 pointer-events-none"></div>
                 
-                <!-- Star Nodes (2x2 on Phone, 4x1 on Laptop) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full relative z-10 my-auto">
                     <button onclick="connectStar(0)" id="starBtn-0" class="p-3.5 sm:p-4 rounded-xl bg-slate-800/80 border border-indigo-500/40 hover:border-indigo-400 active:scale-95 text-center transition group flex flex-col items-center">
                         <span class="text-2xl mb-1 group-hover:scale-125 transition">⭐</span>
@@ -226,7 +215,6 @@
                     </button>
                 </div>
 
-                <!-- Star Active Note Display -->
                 <div class="w-full bg-indigo-950/50 border border-indigo-500/30 p-3 rounded-xl text-center relative z-10 mt-3">
                     <p id="starMessage" class="text-xs sm:text-sm text-indigo-200 font-medium">✨ Tap Star 1 above to uncover our first memory!</p>
                 </div>
@@ -248,7 +236,6 @@
                 <p class="text-slate-300 text-[11px] sm:text-xs mt-1">Warning: Saying no is mathematically impossible.</p>
             </div>
 
-            <!-- VIP Ticket Box -->
             <div class="bg-gradient-to-br from-purple-900/90 to-slate-900 border-2 border-pink-500/40 rounded-2xl p-4 sm:p-6 mb-5 sm:mb-6 shadow-2xl relative overflow-hidden">
                 <div class="absolute top-0 right-0 bg-pink-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl tracking-wider">VIP PASS</div>
                 
@@ -272,7 +259,6 @@
                 </div>
             </div>
 
-            <!-- Proposal Action Buttons (Safe mobile & desktop dodge zone) -->
             <div class="flex flex-col sm:flex-row gap-3 items-center justify-center relative min-h-[110px] sm:min-h-[68px]" id="proposalButtonArea">
                 <button onclick="claimTicket()" id="yesBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:opacity-95 active:scale-95 text-white font-fredoka text-base shadow-xl transition z-10">
                     YES! Absolutely 💖
@@ -296,7 +282,7 @@
             <span class="text-3xl">🔐</span>
             <h3 class="text-lg font-fredoka text-white">Enter Owner Passcode</h3>
             <p class="text-xs text-slate-400">Only you know this code to customize the experience.</p>
-            <input type="password" inputmode="numeric" id="passcodeInput" placeholder="Enter passcode" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-base text-center text-white focus:outline-none focus:border-purple-500 tracking-widest">
+            <input type="password" inputmode="numeric" id="passcodeInput" placeholder="Enter passcode (default: 1234)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-base text-center text-white focus:outline-none focus:border-purple-500 tracking-widest">
             <div class="flex gap-2 pt-2">
                 <button onclick="closePasscodeModal()" class="w-1/2 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold">Cancel</button>
                 <button onclick="verifyPasscode()" class="w-1/2 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-semibold shadow">Unlock</button>
@@ -351,7 +337,7 @@
 
     <!-- Footer -->
     <footer class="text-center py-3 sm:py-4 text-[11px] sm:text-xs text-slate-500 z-10">
-        Made by infinite love from ur bf✨
+        Made with infinite love & starlight ✨
     </footer>
 
     <!-- JavaScript Logic -->
@@ -363,8 +349,8 @@
             photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
             finalQuestion: "Will you go on a magical date with me this weekend?",
             couponTitle: "VIP Dream Date Night",
-            couponDetails: "AGood for 1 full evening of your favorite food, boba/dessert, unlimited hugs, and zero excuses. My treat!",
-            passcode: "11022006"
+            couponDetails: "Good for 1 full evening of your favorite food, boba/dessert, unlimited hugs, and zero excuses. My treat!",
+            passcode: "1234"
         };
 
         let currentMood = 'playful';
@@ -410,6 +396,23 @@
             "✨ Inside jokes that only we get are my absolute favorite language.",
             "💫 Every tomorrow looks brighter just because you're in it."
         ];
+
+        // Load Persistent Settings on Startup
+        window.onload = function() {
+            const savedConfig = localStorage.getItem('savedConfig');
+            if (savedConfig) {
+                try { config = JSON.parse(savedConfig); } catch(e) {}
+            }
+            const savedPhoto = localStorage.getItem('savedPhoto');
+            if (savedPhoto) {
+                config.photoUrl = savedPhoto;
+            }
+            const savedPass = localStorage.getItem('savedPasscode');
+            if (savedPass) {
+                config.passcode = savedPass;
+            }
+            initApp();
+        };
 
         function initApp() {
             document.getElementById('displayHerName').innerText = config.herName;
@@ -731,7 +734,6 @@
             document.getElementById('term2').checked = false;
             document.getElementById('term3').checked = false;
             
-            // Reset proposal buttons
             const noBtn = document.getElementById('noBtn');
             noBtn.style.display = '';
             noBtn.style.transform = 'translate(0px, 0px)';
@@ -789,6 +791,7 @@
             const newPass = document.getElementById('inputNewPasscode').value;
             if (newPass.trim() !== "") {
                 config.passcode = newPass.trim();
+                localStorage.setItem('savedPasscode', config.passcode);
                 alert("🔒 Passcode successfully updated!");
             }
 
@@ -797,18 +800,18 @@
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     config.photoUrl = e.target.result;
+                    localStorage.setItem('savedPhoto', config.photoUrl);
+                    localStorage.setItem('savedConfig', JSON.stringify(config));
                     initApp();
+                    toggleCustomizer();
                 };
                 reader.readAsDataURL(photoFile);
             } else {
+                localStorage.setItem('savedConfig', JSON.stringify(config));
                 initApp();
+                toggleCustomizer();
             }
-
-            toggleCustomizer();
         }
-
-        // Initialize on load
-        window.onload = initApp;
     </script>
 </body>
 </html>
