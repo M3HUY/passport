@@ -80,7 +80,7 @@
             <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 bg-slate-900/60 p-4 sm:p-5 rounded-2xl border border-slate-800 mb-5 sm:mb-6">
                 <div class="relative group shrink-0">
                     <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-pink-500 to-purple-500 shadow-xl">
-                        <img id="passportImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Her Photo" class="w-full h-full object-cover rounded-full">
+                        <img id="passportImg" src="her.jpg" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';" alt="Her Photo" class="w-full h-full object-cover rounded-full">
                     </div>
                     <span class="absolute bottom-0.5 right-0.5 bg-pink-600 text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-bold shadow">VIP</span>
                 </div>
@@ -308,7 +308,11 @@
                     <input type="text" id="inputMyName" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-pink-500" value="Your Boyfriend">
                 </div>
                 <div>
-                    <label class="text-xs text-slate-400 block mb-1">Upload Her Passport Photo</label>
+                    <label class="text-xs text-slate-400 block mb-1">Photo URL or Repo Filename (e.g., her.jpg)</label>
+                    <input type="text" id="inputPhotoUrl" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-pink-500" placeholder="her.jpg or https://...">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Or Upload Photo (This Phone Only)</label>
                     <input type="file" id="inputPhotoFile" accept="image/*" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white hover:file:bg-pink-500">
                 </div>
                 <div>
@@ -329,9 +333,18 @@
                 </div>
             </div>
 
-            <button onclick="saveCustomizer()" class="w-full py-3.5 bg-pink-600 hover:bg-pink-500 text-white rounded-xl font-fredoka text-sm shadow-lg transition">
-                Save & Apply Changes ✨
-            </button>
+            <!-- Save, Share Link & Reset Buttons -->
+            <div class="space-y-2.5 pt-2">
+                <button onclick="saveCustomizer()" class="w-full py-3.5 bg-pink-600 hover:bg-pink-500 active:scale-[0.99] text-white rounded-xl font-fredoka text-sm shadow-lg transition">
+                    Save & Apply Changes ✨
+                </button>
+                <button onclick="copyShareableLink()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white rounded-xl font-semibold text-xs shadow transition flex items-center justify-center gap-1.5">
+                    🔗 Copy Shareable Link for Her Phone
+                </button>
+                <button onclick="resetAllSettings()" class="w-full py-2.5 bg-red-950/70 hover:bg-red-900/80 border border-red-500/40 text-red-300 rounded-xl font-semibold text-xs transition">
+                    🗑️ Reset All Settings to Default
+                </button>
+            </div>
         </div>
     </div>
 
@@ -342,16 +355,17 @@
 
     <!-- JavaScript Logic -->
     <script>
-        // App State
-        let config = {
+        const defaultConfig = {
             herName: "Cutie",
             myName: "Your Boyfriend",
-            photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+            photoUrl: "her.jpg",
             finalQuestion: "Will you go on a magical date with me this weekend?",
             couponTitle: "VIP Dream Date Night",
             couponDetails: "Good for 1 full evening of your favorite food, boba/dessert, unlimited hugs, and zero excuses. My treat!",
             passcode: "1234"
         };
+
+        let config = { ...defaultConfig };
 
         let currentMood = 'playful';
         let cardIndex = 0;
@@ -367,7 +381,7 @@
         let gameScore = 0;
         let gameInterval = null;
         let fallingItems = [];
-        let basketX = 50; // percentage
+        let basketX = 50;
 
         const cardDecks = {
             playful: [
@@ -397,11 +411,11 @@
             "💫 Every tomorrow looks brighter just because you're in it."
         ];
 
-        // Load Persistent Settings on Startup
+        // Load Settings: Priority -> URL Params (for sharing across phones) -> localStorage -> Defaults
         window.onload = function() {
             const savedConfig = localStorage.getItem('savedConfig');
             if (savedConfig) {
-                try { config = JSON.parse(savedConfig); } catch(e) {}
+                try { config = { ...config, ...JSON.parse(savedConfig) }; } catch(e) {}
             }
             const savedPhoto = localStorage.getItem('savedPhoto');
             if (savedPhoto) {
@@ -411,6 +425,16 @@
             if (savedPass) {
                 config.passcode = savedPass;
             }
+
+            // Override with URL parameters if opened via Shareable Link on another phone
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('her')) config.herName = params.get('her');
+            if (params.has('me')) config.myName = params.get('me');
+            if (params.has('photo')) config.photoUrl = params.get('photo');
+            if (params.has('q')) config.finalQuestion = params.get('q');
+            if (params.has('ct')) config.couponTitle = params.get('ct');
+            if (params.has('cd')) config.couponDetails = params.get('cd');
+
             initApp();
         };
 
@@ -570,7 +594,7 @@
             });
         }
 
-        // Chapter 2 Logic (Must finish ALL 12 cards across all 3 moods before Chapter 3)
+        // Chapter 2 Logic
         function getTotalUnlockedCount() {
             return Object.values(unlockedCards).flat().filter(Boolean).length;
         }
@@ -666,7 +690,7 @@
             }
         }
 
-        // Chapter 3 Logic (Stars)
+        // Chapter 3 Logic
         function connectStar(index) {
             if (!starsConnected[index]) {
                 starsConnected[index] = true;
@@ -694,7 +718,7 @@
             }
         }
 
-        // Chapter 4 Logic (Mobile & Laptop Safe Proposal Dodge)
+        // Chapter 4 Logic
         function dodgeNoButton(e) {
             if (e) e.preventDefault();
             const btn = document.getElementById('noBtn');
@@ -766,6 +790,7 @@
                 closePasscodeModal();
                 document.getElementById('inputHerName').value = config.herName;
                 document.getElementById('inputMyName').value = config.myName;
+                document.getElementById('inputPhotoUrl').value = config.photoUrl.startsWith('data:') ? '' : config.photoUrl;
                 document.getElementById('inputFinalQuestion').value = config.finalQuestion;
                 document.getElementById('inputCouponTitle').value = config.couponTitle;
                 document.getElementById('inputCouponDetails').value = config.couponDetails;
@@ -788,6 +813,12 @@
             config.couponTitle = document.getElementById('inputCouponTitle').value || config.couponTitle;
             config.couponDetails = document.getElementById('inputCouponDetails').value || config.couponDetails;
 
+            const photoUrlInput = document.getElementById('inputPhotoUrl').value.trim();
+            if (photoUrlInput !== "") {
+                config.photoUrl = photoUrlInput;
+                localStorage.removeItem('savedPhoto');
+            }
+
             const newPass = document.getElementById('inputNewPasscode').value;
             if (newPass.trim() !== "") {
                 config.passcode = newPass.trim();
@@ -802,15 +833,67 @@
                     config.photoUrl = e.target.result;
                     localStorage.setItem('savedPhoto', config.photoUrl);
                     localStorage.setItem('savedConfig', JSON.stringify(config));
+                    updateBrowserUrlParams();
                     initApp();
                     toggleCustomizer();
                 };
                 reader.readAsDataURL(photoFile);
             } else {
                 localStorage.setItem('savedConfig', JSON.stringify(config));
+                updateBrowserUrlParams();
                 initApp();
                 toggleCustomizer();
             }
+        }
+
+        function buildShareableUrl() {
+            const url = new URL(window.location.origin + window.location.pathname);
+            url.searchParams.set('her', config.herName);
+            url.searchParams.set('me', config.myName);
+            url.searchParams.set('q', config.finalQuestion);
+            url.searchParams.set('ct', config.couponTitle);
+            url.searchParams.set('cd', config.couponDetails);
+            // Only embed photoUrl in URL if it is a web link or repo filename (not a huge Base64 upload)
+            if (config.photoUrl && !config.photoUrl.startsWith('data:')) {
+                url.searchParams.set('photo', config.photoUrl);
+            }
+            return url.toString();
+        }
+
+        function updateBrowserUrlParams() {
+            try {
+                window.history.replaceState({}, '', buildShareableUrl());
+            } catch (e) {}
+        }
+
+        function copyShareableLink() {
+            saveCustomizer();
+            const shareUrl = buildShareableUrl();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    alert("🔗 Shareable link copied! Send this exact link to her phone and all your custom names & ticket details will load automatically.");
+                }).catch(() => {
+                    prompt("Copy this link and send it to her phone:", shareUrl);
+                });
+            } else {
+                prompt("Copy this link and send it to her phone:", shareUrl);
+            }
+        }
+
+        function resetAllSettings() {
+            if (!confirm("Are you sure you want to reset all custom names, photo, passcode, and ticket details back to default?")) {
+                return;
+            }
+            localStorage.removeItem('savedConfig');
+            localStorage.removeItem('savedPhoto');
+            localStorage.removeItem('savedPasscode');
+            config = { ...defaultConfig };
+            try {
+                window.history.replaceState({}, '', window.location.origin + window.location.pathname);
+            } catch (e) {}
+            initApp();
+            toggleCustomizer();
+            alert("🔄 All settings have been reset to default!");
         }
     </script>
 </body>
