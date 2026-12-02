@@ -24,9 +24,9 @@
 </head>
 <body class="bg-slate-950 text-slate-100 flex flex-col justify-between overflow-x-hidden selection:bg-pink-500 selection:text-white relative">
 
-    <!-- Background Audio (song.mp3) -->
+    <!-- Background Audio (loads from config.json -> song.mp3) -->
     <audio id="bgMusic" loop preload="auto">
-        <source src="song.mp3" type="audio/mpeg">
+        <source id="bgMusicSource" src="song.mp3" type="audio/mpeg">
         Your browser does not support the audio element.
     </audio>
 
@@ -308,12 +308,9 @@
                     <input type="text" id="inputMyName" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-pink-500" value="Your Boyfriend">
                 </div>
                 <div>
-                    <label class="text-xs text-slate-400 block mb-1">Photo URL or Repo Filename (e.g., her.jpg)</label>
-                    <input type="text" id="inputPhotoUrl" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-pink-500" placeholder="her.jpg or https://...">
-                </div>
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Or Upload Photo (This Phone Only)</label>
-                    <input type="file" id="inputPhotoFile" accept="image/*" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white hover:file:bg-pink-500">
+                    <label class="text-xs text-slate-400 block mb-1">Repo Photo Filename (e.g., her.jpg) or Public URL</label>
+                    <input type="text" id="inputPhotoUrl" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-pink-500" value="her.jpg">
+                    <p class="text-[11px] text-slate-400 mt-1">Put <code class="text-pink-300">her.jpg</code> in your GitHub repo so it loads on every phone.</p>
                 </div>
                 <div>
                     <label class="text-xs text-slate-400 block mb-1">New Passcode (Leave blank to keep current)</label>
@@ -355,17 +352,19 @@
 
     <!-- JavaScript Logic -->
     <script>
-        const defaultConfig = {
+        const fallbackConfig = {
             herName: "Cutie",
             myName: "Your Boyfriend",
             photoUrl: "her.jpg",
+            songUrl: "song.mp3",
             finalQuestion: "Will you go on a magical date with me this weekend?",
             couponTitle: "VIP Dream Date Night",
             couponDetails: "Good for 1 full evening of your favorite food, boba/dessert, unlimited hugs, and zero excuses. My treat!",
             passcode: "1234"
         };
 
-        let config = { ...defaultConfig };
+        let repoConfig = { ...fallbackConfig };
+        let config = { ...fallbackConfig };
 
         let currentMood = 'playful';
         let cardIndex = 0;
@@ -411,15 +410,22 @@
             "💫 Every tomorrow looks brighter just because you're in it."
         ];
 
-        // Load Settings: Priority -> URL Params (for sharing across phones) -> localStorage -> Defaults
-        window.onload = function() {
+        // Priority: 1. config.json from GitHub repo -> 2. localStorage -> 3. URL Params (?her=...&me=...)
+        window.onload = async function() {
+            try {
+                const res = await fetch('config.json?v=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    repoConfig = { ...fallbackConfig, ...data };
+                    config = { ...repoConfig };
+                }
+            } catch (e) {
+                console.log("Using built-in defaults (config.json not found or local file preview).");
+            }
+
             const savedConfig = localStorage.getItem('savedConfig');
             if (savedConfig) {
                 try { config = { ...config, ...JSON.parse(savedConfig) }; } catch(e) {}
-            }
-            const savedPhoto = localStorage.getItem('savedPhoto');
-            if (savedPhoto) {
-                config.photoUrl = savedPhoto;
             }
             const savedPass = localStorage.getItem('savedPasscode');
             if (savedPass) {
@@ -442,11 +448,19 @@
             document.getElementById('displayHerName').innerText = config.herName;
             document.getElementById('displayMyName').innerText = config.myName;
             document.getElementById('termMyName').innerText = config.myName;
-            document.getElementById('passportImg').src = config.photoUrl;
+            document.getElementById('passportImg').src = config.photoUrl || "her.jpg";
             document.getElementById('ticketHerName').innerText = config.herName;
             document.getElementById('finalQuestionText').innerText = config.finalQuestion;
             document.getElementById('couponTitleDisplay').innerText = config.couponTitle;
             document.getElementById('couponDetailsDisplay').innerText = config.couponDetails;
+
+            if (config.songUrl) {
+                const source = document.getElementById('bgMusicSource');
+                if (source && source.getAttribute('src') !== config.songUrl) {
+                    source.setAttribute('src', config.songUrl);
+                    document.getElementById('bgMusic').load();
+                }
+            }
             updateCardDisplay();
         }
 
@@ -790,12 +804,11 @@
                 closePasscodeModal();
                 document.getElementById('inputHerName').value = config.herName;
                 document.getElementById('inputMyName').value = config.myName;
-                document.getElementById('inputPhotoUrl').value = config.photoUrl.startsWith('data:') ? '' : config.photoUrl;
+                document.getElementById('inputPhotoUrl').value = config.photoUrl;
                 document.getElementById('inputFinalQuestion').value = config.finalQuestion;
                 document.getElementById('inputCouponTitle').value = config.couponTitle;
                 document.getElementById('inputCouponDetails').value = config.couponDetails;
                 document.getElementById('inputNewPasscode').value = '';
-                document.getElementById('inputPhotoFile').value = '';
                 document.getElementById('customizerModal').classList.remove('hidden');
             } else {
                 alert("❌ Incorrect passcode! Only the owner knows the code.");
@@ -809,15 +822,10 @@
         function saveCustomizer() {
             config.herName = document.getElementById('inputHerName').value || "Cutie";
             config.myName = document.getElementById('inputMyName').value || "Your Boyfriend";
+            config.photoUrl = document.getElementById('inputPhotoUrl').value.trim() || "her.jpg";
             config.finalQuestion = document.getElementById('inputFinalQuestion').value || config.finalQuestion;
             config.couponTitle = document.getElementById('inputCouponTitle').value || config.couponTitle;
             config.couponDetails = document.getElementById('inputCouponDetails').value || config.couponDetails;
-
-            const photoUrlInput = document.getElementById('inputPhotoUrl').value.trim();
-            if (photoUrlInput !== "") {
-                config.photoUrl = photoUrlInput;
-                localStorage.removeItem('savedPhoto');
-            }
 
             const newPass = document.getElementById('inputNewPasscode').value;
             if (newPass.trim() !== "") {
@@ -826,37 +834,20 @@
                 alert("🔒 Passcode successfully updated!");
             }
 
-            const photoFile = document.getElementById('inputPhotoFile').files[0];
-            if (photoFile) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    config.photoUrl = e.target.result;
-                    localStorage.setItem('savedPhoto', config.photoUrl);
-                    localStorage.setItem('savedConfig', JSON.stringify(config));
-                    updateBrowserUrlParams();
-                    initApp();
-                    toggleCustomizer();
-                };
-                reader.readAsDataURL(photoFile);
-            } else {
-                localStorage.setItem('savedConfig', JSON.stringify(config));
-                updateBrowserUrlParams();
-                initApp();
-                toggleCustomizer();
-            }
+            localStorage.setItem('savedConfig', JSON.stringify(config));
+            updateBrowserUrlParams();
+            initApp();
+            toggleCustomizer();
         }
 
         function buildShareableUrl() {
             const url = new URL(window.location.origin + window.location.pathname);
             url.searchParams.set('her', config.herName);
             url.searchParams.set('me', config.myName);
+            url.searchParams.set('photo', config.photoUrl);
             url.searchParams.set('q', config.finalQuestion);
             url.searchParams.set('ct', config.couponTitle);
             url.searchParams.set('cd', config.couponDetails);
-            // Only embed photoUrl in URL if it is a web link or repo filename (not a huge Base64 upload)
-            if (config.photoUrl && !config.photoUrl.startsWith('data:')) {
-                url.searchParams.set('photo', config.photoUrl);
-            }
             return url.toString();
         }
 
@@ -871,7 +862,7 @@
             const shareUrl = buildShareableUrl();
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(shareUrl).then(() => {
-                    alert("🔗 Shareable link copied! Send this exact link to her phone and all your custom names & ticket details will load automatically.");
+                    alert("🔗 Shareable link copied! Send this exact link to her phone and all your custom names, repo photo, and ticket details will load automatically.");
                 }).catch(() => {
                     prompt("Copy this link and send it to her phone:", shareUrl);
                 });
@@ -885,9 +876,8 @@
                 return;
             }
             localStorage.removeItem('savedConfig');
-            localStorage.removeItem('savedPhoto');
             localStorage.removeItem('savedPasscode');
-            config = { ...defaultConfig };
+            config = { ...repoConfig };
             try {
                 window.history.replaceState({}, '', window.location.origin + window.location.pathname);
             } catch (e) {}
